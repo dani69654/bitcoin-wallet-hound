@@ -1,0 +1,25 @@
+{
+    "name": "bitcoin-wallet-hound",
+    "version": "1.0.0",
+    "description": "",
+    "type": "module",
+    "main": "dist/index.js",
+    "scripts": {
+        "build": "tsc",
+        "start": "node dist/index.js"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "devDependencies": {
+        "@types/node": "^22.0.0",
+        "typescript": "^6.0.2"
+    },
+    "dependencies": {
+        "bip32": "^5.0.1",
+        "bip39": "^3.1.0",
+        "bitcoinjs-lib": "^7.0.1",
+        "electrum-client": "^0.0.6",
+        "tiny-secp256k1": "^2.2.4"
+    }
+}
