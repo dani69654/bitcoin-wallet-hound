@@ -46,7 +46,7 @@ export const createNewWallet = async () => {
         addresses: {
             legacy: legacy.address,
             nestedSegwit: nestedSegwit.address,
-            nativeSegwit: nativeSegwit.address,
+            nativeSegwit:  nativeSegwit.address,
             taproot: taproot.address,
         },
     };
