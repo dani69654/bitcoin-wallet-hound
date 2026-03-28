@@ -1,5 +1,8 @@
 # bitcoin-wallet-hound
 
+<img width="1280" height="492" alt="image" src="https://github.com/user-attachments/assets/bd8f4710-3f87-4867-8a14-90bb246a3191" />
+
+
 Generates Bitcoin wallets (multiple addresses per derivation path) and queries an **Electrum** server for balances. The console shows a header with stats and a recap; addresses with a non-zero balance are written to `balance.txt`.
 
 ## Requirements
