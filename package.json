@@ -1,7 +1,7 @@
 {
     "name": "bitcoin-wallet-hound",
     "version": "1.0.0",
-    "description": "",
+    "description": "Generates Bitcoin wallets and queries an Electrum server for balances; writes hits to balance.txt.",
     "type": "module",
     "main": "dist/index.js",
     "scripts": {
