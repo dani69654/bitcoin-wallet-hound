@@ -71,7 +71,7 @@ export const subscribeScriptHash = async (client: any, scriptHash: string) => {
     return client.blockchainScripthash_subscribe(scriptHash);
 };
 
-// Backwards-compatible helper (slower: crea una connessione per ogni indirizzo).
+// Backwards-compatible helper (slower: opens one connection per address).
 export const getBalance = async (address: string) => {
     const client = createElectrumClient();
     await client.connect();

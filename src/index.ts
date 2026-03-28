@@ -25,7 +25,7 @@ const clearTerminal = () => {
 const MENU_LINES = [
     'CTRL+C: stop',
     'balance.txt: output append-only',
-    'Recap aggiornato automaticamente',
+    'Recap auto-refresh',
 ];
 
 let lastEvent = '---';
@@ -120,7 +120,7 @@ async function main() {
         checkedThisWindow = 0;
     }, WINDOW_MS);
 
-    // Primo render subito (senza aspettare il minuto).
+    // Initial render immediately (do not wait for the interval).
     renderHeader({
         checkedThisWindow: 0,
         totalChecked,
@@ -130,7 +130,7 @@ async function main() {
         lastEvent,
     });
 
-    // Coda scritture su file non bloccante (evita `appendFileSync`).
+    // Non-blocking file write queue (avoids appendFileSync).
     let writeQueue = Promise.resolve();
     const enqueueWrite = (line: string) => {
         writeQueue = writeQueue
@@ -138,7 +138,7 @@ async function main() {
             .catch((err) => {
                 lastEvent = `File write error: ${String(err)}`.slice(0, 120);
             });
-        // Non `await`-are: vogliamo massimizzare throughput.
+        // Do not await: maximize throughput.
         void writeQueue;
     };
 
@@ -155,12 +155,12 @@ async function main() {
                     scriptHash: toElectrumScriptHash(address as string),
                 }));
 
-            // electrs consiglia subscribe prima di get_balance su uno scripthash.
+            // electrs recommends subscribing before get_balance for a script hash.
             await Promise.all(
                 entries.map((e) => subscribeScriptHash(client, e.scriptHash)),
             );
 
-            // 4 richieste per wallet in parallelo (stesso client/connessione).
+            // 4 parallel requests per wallet (same client / connection).
             const balances = await Promise.all(
                 entries.map((e) =>
                     getBalanceByScriptHash(client, e.scriptHash),
@@ -174,15 +174,15 @@ async function main() {
                 checkedThisWindow++;
                 totalChecked++;
 
-                // Scrivi solo quando c'e' un saldo reale.
+                // Write only when there is a real balance.
                 if (bal.confirmed > 0 || bal.unconfirmed) {
                     hitCount++;
-                    // Mantieni solo un recap leggero (non stampare tutti i log).
+                    // Keep only a light recap (do not print every log line).
                     lastEvent = `${label} hit: ${address} (c=${bal.confirmed}, u=${bal.unconfirmed})`.slice(
                         0,
                         120,
                     );
-                    // Aggiorna l'header immediatamente (ma non più di ~una volta ogni 2s).
+                    // Refresh the header immediately (but at most about once every 2s).
                     const now = Date.now();
                     if (now - lastHeaderRenderAt > 2000) {
                         lastHeaderRenderAt = now;
@@ -204,20 +204,20 @@ async function main() {
         } catch (err) {
             lastEvent = `Loop error: ${String(err)}`.slice(0, 120);
 
-            // Se la connessione electrum cade, prova a riconnettere.
+            // If the Electrum connection drops, try to reconnect.
             try {
                 await client.close();
             } catch {
                 // ignore
             }
 
-            // Riconnessione con backoff minimo.
+            // Reconnect with minimal backoff.
             await new Promise((resolve) => setTimeout(resolve, 1000));
             client = createElectrumClient();
             await client.connect();
             lastEvent = 'Electrum reconnected';
 
-            // Aggiorna subito l'header in caso di errori.
+            // Refresh the header immediately on errors.
             renderHeader({
                 checkedThisWindow,
                 totalChecked,
